@@ -133,7 +133,6 @@ namespace GymMangement.PL.Controllers
         }
 
         [HttpPost]
-
         public async Task<IActionResult> DeleteConfirmed([FromRoute]int Id , CancellationToken ct)
         {
             var member = await _memberService.RemoveMemberAsync(Id, ct);
@@ -146,13 +145,8 @@ namespace GymMangement.PL.Controllers
 
 
         }
-
         // POST/BaseURL/Members/DeleteConfirmed {Member}
         // DeleteConfirmed -  submitted form
-
-
-
-
         #endregion
     }
 }

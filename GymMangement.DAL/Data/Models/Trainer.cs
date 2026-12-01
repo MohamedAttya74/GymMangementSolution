@@ -9,7 +9,7 @@ namespace GymMangement.DAL.Data.Models
 {
     public  class Trainer : GymUser
     {
-        public  Specialty  Specialty { get; set; }
+        public  Specialties  Specialty { get; set; }
 
         // HireDate = CreatedAt of BaseEntity 
 

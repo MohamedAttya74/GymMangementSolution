@@ -23,23 +23,23 @@ namespace GymMangement.DAL.Repositories.Classes
             _Set = _dbcontext.Set<TEntity>();
         }
 
-        public async Task<int> AddAsync(TEntity entity, CancellationToken ct = default)
+        public  void Add(TEntity entity)
         {
             _Set.Add(entity);
-            return await _dbcontext.SaveChangesAsync(ct);
         }
+        public  void Delete(TEntity entity)
+        {
+            _Set.Remove(entity);
+        }
+        public  void Update(TEntity entity)
+        {
+            _Set.Update(entity);
 
+        }
         public Task<bool> AnyAsync(Expression<Func<TEntity, bool>> predicate, CancellationToken ct = default)
         {
             return _Set.AsNoTracking().AnyAsync(predicate, ct);
         }
-
-        public async Task<int> DeleteAsync(TEntity entity, CancellationToken ct = default)
-        {
-            _Set.Remove(entity);
-            return await _dbcontext.SaveChangesAsync(ct);
-        }
-
         public async Task<TEntity?> FirstOrDefaultAsync(Expression<Func<TEntity, bool>> predicate, bool Tracting = false, CancellationToken ct = default)
         {
            IQueryable<TEntity> Query = Tracting ? _Set : _Set.AsNoTracking();
@@ -57,11 +57,5 @@ namespace GymMangement.DAL.Repositories.Classes
             return await _Set.FindAsync(id, ct);
         }
 
-        public async Task<int> UpdateAsync(TEntity entity, CancellationToken ct = default)
-        {
-            _Set.Update(entity);
-            return await _dbcontext.SaveChangesAsync(ct);
-
-        }
     }
 }

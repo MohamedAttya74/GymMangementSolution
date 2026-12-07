@@ -1,6 +1,8 @@
-﻿using GymMangement.BLL.Services.Interfaces;
+﻿using AutoMapper;
+using GymMangement.BLL.Services.Interfaces;
 using GymMangement.BLL.ViewModels.SessionsViewModels;
 using GymMangement.DAL.Data.Models;
+using GymMangement.DAL.Data.Models.Enums;
 using GymMangement.DAL.Repositories.Interfaces;
 using System;
 using System.Collections.Generic;
@@ -13,13 +15,37 @@ namespace GymMangement.BLL.Services.Classes
     public class SessionService : ISessionService
     {
         private readonly IUnitOfWork _unitOfWork;
-    
+        private readonly IMapper _mapper;
 
-        public SessionService(IUnitOfWork unitOfWork  )
+        public SessionService(IUnitOfWork unitOfWork , IMapper mapper  )
         {
             _unitOfWork = unitOfWork;
-           
+            _mapper = mapper;
         }
+
+        public async Task<bool> CreateSessionAsync(CreateSessionViewModel model, CancellationToken ct = default)
+        {
+            if(model.EndDate <= model.StartDate) return false; // End date must be after start date
+            if(model.StartDate < DateTime.Now) return false; // Start date must be in the future
+            if(model.Capacity < 1 || model.Capacity > 25) return false; // Capacity must be between 1 and 25
+            
+            var Trainer  = await _unitOfWork.GetRepository<Trainer>().GetByIdAsync(model.TrainerId);
+            if(Trainer == null) return false; // Trainer must exist
+
+            var Category = await _unitOfWork.GetRepository<Category>().GetByIdAsync(model.CategoryId);
+            if (Category == null) return false; // Category must exist
+
+            var IsValid = Enum.TryParse<Specialties>(Category.CategoryName , true , out var CategorySpecialty);
+            if(!IsValid || Trainer.Specialty != CategorySpecialty ) return false; // Category name must be a valid Specialty
+            
+            var Session = _mapper.Map<CreateSessionViewModel, Session>(model);
+
+            _unitOfWork.GetRepository<Session>().Add(Session); // Locally
+            var Result =  await _unitOfWork.SaveChangesAsync(ct);
+            return Result > 0;
+        }
+
+
 
         public async Task<IEnumerable<SessionViewModel>?> GetAllSessionsAsync(CancellationToken ct = default)
         {var SessionRepo = _unitOfWork.SessionRepository;
@@ -44,6 +70,18 @@ namespace GymMangement.BLL.Services.Classes
             };
 
             return MappedSessions;
+        }
+
+        public async Task<IEnumerable<CategorySelectViewModel>> GetCategoriesForDropDownAsync(CancellationToken ct = default)
+        {
+            var Result = await _unitOfWork.GetRepository<Category>().GetAllAsync(ct:ct);
+            return _mapper.Map<IEnumerable<Category>,IEnumerable<CategorySelectViewModel>>(Result);
+        }
+
+        public async Task<IEnumerable<TrainerSelectViewModel>> GetTrainersForDropDownAsync(CancellationToken ct = default)
+        {
+            var Result = await _unitOfWork.GetRepository<Trainer>().GetAllAsync(ct: ct);
+            return _mapper.Map<IEnumerable<Trainer>, IEnumerable<TrainerSelectViewModel>>(Result);
         }
     }
 }

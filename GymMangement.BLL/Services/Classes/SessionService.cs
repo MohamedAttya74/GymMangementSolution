@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using GymMangement.BLL.Common;
 using GymMangement.BLL.Services.Interfaces;
 using GymMangement.BLL.ViewModels.SessionsViewModels;
 using GymMangement.DAL.Data.Models;
@@ -23,26 +24,26 @@ namespace GymMangement.BLL.Services.Classes
             _mapper = mapper;
         }
 
-        public async Task<bool> CreateSessionAsync(CreateSessionViewModel model, CancellationToken ct = default)
+        public async Task<Result> CreateSessionAsync(CreateSessionViewModel model, CancellationToken ct = default)
         {
-            if(model.EndDate <= model.StartDate) return false; // End date must be after start date
-            if(model.StartDate < DateTime.Now) return false; // Start date must be in the future
-            if(model.Capacity < 1 || model.Capacity > 25) return false; // Capacity must be between 1 and 25
+            if(model.EndDate <= model.StartDate) return Result.Validation("EndDate Must be After StartDate ") ; // End date must be after start date
+            if(model.StartDate < DateTime.Now) return Result.Validation(" Start date must be in the future"); // Start date must be in the future
+            if(model.Capacity < 1 || model.Capacity > 25) return Result.Validation(" Capacity must be between 1 and 25"); // Capacity must be between 1 and 25
             
             var Trainer  = await _unitOfWork.GetRepository<Trainer>().GetByIdAsync(model.TrainerId);
-            if(Trainer == null) return false; // Trainer must exist
+            if(Trainer == null) return Result.NotFound("Trainer not found"); // Trainer must exist
 
             var Category = await _unitOfWork.GetRepository<Category>().GetByIdAsync(model.CategoryId);
-            if (Category == null) return false; // Category must exist
+            if (Category == null) return Result.NotFound("Category not found"); // Category must exist
 
             var IsValid = Enum.TryParse<Specialties>(Category.CategoryName , true , out var CategorySpecialty);
-            if(!IsValid || Trainer.Specialty != CategorySpecialty ) return false; // Category name must be a valid Specialty
+            if(!IsValid || Trainer.Specialty != CategorySpecialty ) return Result.Validation("Invalid category for this trainer"); // Category name must be a valid Specialty
             
             var Session = _mapper.Map<CreateSessionViewModel, Session>(model);
 
             _unitOfWork.GetRepository<Session>().Add(Session); // Locally
-            var Result =  await _unitOfWork.SaveChangesAsync(ct);
-            return Result > 0;
+            var Resultt =  await _unitOfWork.SaveChangesAsync(ct);
+            return Resultt > 0  ? Result.Ok() : Result.Fail("Failed to create session");
         }
 
 

@@ -23,37 +23,36 @@ namespace GymMangement.PL.Controllers
         #region Create
 
         [HttpGet]
-        public async Task<IActionResult> Create()
+        public async Task<IActionResult> Create(CancellationToken ct)
         {
-            await PopulateDropDown();
+            await PopulateDropdownsAsync(ct);
             return View();
-
         }
-
         [HttpPost]
-        public async Task<IActionResult> Create (CreateSessionViewModel model , CancellationToken ct)
+        public async Task<IActionResult> Create(CreateSessionViewModel model, CancellationToken ct)
         {
             if (!ModelState.IsValid)
             {
-                await PopulateDropDown();
+                await PopulateDropdownsAsync(ct);
                 return View(model);
             }
-            var Session = await  _sessionService.CreateSessionAsync(model, ct); 
-            if(Session)
+
+            var result = await _sessionService.CreateSessionAsync(model, ct);
+            if (result.success)
             {
-                TempData["SuccessMessage"] = "Session Created Successfully";
-                return RedirectToAction("Index");
+                TempData["SuccessMessage"] = "Session created successfully.";
+                return RedirectToAction(nameof(Index));
             }
-            TempData["ErrorMessage"] = "Session Creation Failed";
-            await PopulateDropDown();
+            TempData["ErrorMessage"] = result.error;
+            await PopulateDropdownsAsync(ct);
             return View(model);
         }
-        private async Task PopulateDropDown()
+        private async Task PopulateDropdownsAsync(CancellationToken ct)
         {
-            ViewBag.Trainers = new SelectList(await _sessionService.GetTrainersForDropDownAsync(), "Id", "Name");
-            ViewBag.Categories = new SelectList(await _sessionService.GetCategoriesForDropDownAsync(), "Id", "CategoryName");
+            ViewBag.Trainers = new SelectList(await _sessionService.GetTrainersForDropDownAsync(ct), "Id", "Name");
+            ViewBag.Categories = new SelectList(await _sessionService.GetCategoriesForDropDownAsync(ct), "Id", "CategoryName");
         }
-       
+
         #endregion
     }
 }

@@ -79,6 +79,19 @@ namespace GymMangement.BLL.Services.Classes
             return _mapper.Map<IEnumerable<Category>,IEnumerable<CategorySelectViewModel>>(Result);
         }
 
+        public async Task<Result<SessionViewModel>> GetSessionByIdAsync(int id, CancellationToken ct = default)
+        {
+          var Session =await _unitOfWork.SessionRepository.GetSessionWithTrainerAndCategoryByIdAsync(id, ct);
+            if (Session == null)
+                return Result<SessionViewModel>.NotFound("Session not found");
+            else
+            {
+              var MappedSession =   _mapper.Map<Session, SessionViewModel>(Session);
+                MappedSession.AvailableSlots = MappedSession.Capacity - await _unitOfWork.SessionRepository.GetCountOfBookedSlotsAsync(id, ct);
+              return Result<SessionViewModel>.Ok(MappedSession);
+            }
+        }
+
         public async Task<IEnumerable<TrainerSelectViewModel>> GetTrainersForDropDownAsync(CancellationToken ct = default)
         {
             var Result = await _unitOfWork.GetRepository<Trainer>().GetAllAsync(ct: ct);

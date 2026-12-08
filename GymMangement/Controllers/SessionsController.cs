@@ -20,6 +20,21 @@ namespace GymMangement.PL.Controllers
             return View(Sessions);
         }
 
+        [HttpGet]
+
+        public async Task<IActionResult> Details(int Id, CancellationToken ct)
+        {
+            var Session = await _sessionService.GetSessionByIdAsync(Id, ct);
+            if (Session.success)
+            {
+                return View(Session.Value);
+            }
+            else
+            {
+                TempData["ErrorMessage"] = Session.error;
+                return RedirectToAction(nameof(Index));
+            }
+        }
         #region Create
 
         [HttpGet]

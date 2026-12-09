@@ -45,9 +45,6 @@ namespace GymMangement.BLL.Services.Classes
             var Resultt =  await _unitOfWork.SaveChangesAsync(ct);
             return Resultt > 0  ? Result.Ok() : Result.Fail("Failed to create session");
         }
-
-
-
         public async Task<IEnumerable<SessionViewModel>?> GetAllSessionsAsync(CancellationToken ct = default)
         {var SessionRepo = _unitOfWork.SessionRepository;
             var Sessions = await SessionRepo.GetAllSessionsWithTrainerAndCategory(ct);
@@ -96,6 +93,49 @@ namespace GymMangement.BLL.Services.Classes
         {
             var Result = await _unitOfWork.GetRepository<Trainer>().GetAllAsync(ct: ct);
             return _mapper.Map<IEnumerable<Trainer>, IEnumerable<TrainerSelectViewModel>>(Result);
+        }
+        public async Task<Result<UpdateSessionViewModel>> GetSessionToUpdateAsync(int id, CancellationToken ct = default)
+        {
+            var Session = await _unitOfWork.SessionRepository.GetByIdAsync(id, ct);
+            if(Session == null ) return Result<UpdateSessionViewModel>.NotFound("Session not found");
+
+            if (Session.StartDate <= DateTime.Now) return Result<UpdateSessionViewModel>.Validation("Cannot update a session that has already started Or Completed  ");
+            var BookingCount = await _unitOfWork.SessionRepository.GetCountOfBookedSlotsAsync(id, ct);
+            if(BookingCount > 0) return Result<UpdateSessionViewModel>.Validation("Cannot update a session that has already been booked");
+
+            var MappedSession = _mapper.Map<Session, UpdateSessionViewModel>(Session);
+
+            return Result<UpdateSessionViewModel>.Ok(MappedSession);
+        }
+
+
+        public async Task<Result> UpdateSessionAsync(int Id, UpdateSessionViewModel model, CancellationToken ct = default)
+        {
+            var Session = await _unitOfWork.SessionRepository.GetByIdAsync(Id, ct);
+            if (Session == null) return Result.NotFound("Session not found");
+
+            if (Session.StartDate <= DateTime.Now) return Result.Validation("Cannot update a session that has already started  ");
+            if(model.EndDate <= model.StartDate) return Result.Validation("EndDate Must be After StartDate "); // End date must be after start date)
+            if(model.StartDate < DateTime.Now) return Result.Validation(" Start date must be in the future"); // Start date must be in the future)
+
+            var BookingCount = await _unitOfWork.SessionRepository.GetCountOfBookedSlotsAsync(Id, ct);
+            if (BookingCount > 0) return Result.Validation("Cannot update a session that has already been booked");
+
+            var Trainer = await _unitOfWork.GetRepository<Trainer>().GetByIdAsync(model.TrainerId);
+            if (Trainer == null) return Result.NotFound("Trainer not found"); // Trainer must exist
+
+            var Category = await _unitOfWork.GetRepository<Category>().GetByIdAsync(Session.CategoryId);
+            if (Category == null) return Result.NotFound("Category not found"); // Category must exist
+
+            var IsValid = Enum.TryParse<Specialties>(Category?.CategoryName, true, out var CategorySpecialty);
+            if (!IsValid || Trainer.Specialty != CategorySpecialty) return Result.Fail("Invalid category for this trainer"); // Category name must be a valid Specialty
+
+            _mapper.Map<UpdateSessionViewModel, Session>(model, Session);
+             Session.UpdatedAt = DateTime.Now;
+           
+            _unitOfWork.SessionRepository.Update(Session); // Locally
+            var Resultt = await _unitOfWork.SaveChangesAsync(ct);
+            return Resultt > 0 ? Result.Ok() : Result.Fail("Failed to update session");
         }
     }
 }

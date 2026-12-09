@@ -61,6 +61,8 @@ namespace GymMangement.BLL
             CreateMap<Session, SessionViewModel>()
                 .ForMember(dest => dest.CategoryName, opt => opt.MapFrom(src => src.Category.CategoryName))
                 .ForMember(dest => dest.TrainerName, opt => opt.MapFrom(src => src.Trainer.Name));
+            CreateMap<Session, UpdateSessionViewModel>().ReverseMap();
+               
         }
     }
 }

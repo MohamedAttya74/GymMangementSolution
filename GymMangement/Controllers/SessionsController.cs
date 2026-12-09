@@ -69,5 +69,46 @@ namespace GymMangement.PL.Controllers
         }
 
         #endregion
+
+        #region Edit
+        [HttpGet]
+        public async Task<IActionResult> Edit(int id, CancellationToken ct)
+        {
+            var result = await _sessionService.GetSessionToUpdateAsync(id, ct);
+            if (result.success)
+            {
+                ViewBag.Trainers = new SelectList(await _sessionService.GetTrainersForDropDownAsync(ct), "Id", "Name");
+                return View(result.Value);
+            }
+            else
+            {
+                TempData["ErrorMessage"] = result.error;
+                return RedirectToAction(nameof(Index));
+            }
+
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Edit(int Id  , UpdateSessionViewModel model, CancellationToken ct)
+        {
+            if (!ModelState.IsValid)
+            {
+                ViewBag.Trainers = new SelectList(await _sessionService.GetTrainersForDropDownAsync(ct), "Id", "Name");
+                return View(model);
+            }
+            var result = await _sessionService.UpdateSessionAsync(Id, model, ct);
+            if (result.success)
+            {
+                TempData["SuccessMessage"] = "Session updated successfully.";
+                return RedirectToAction(nameof(Index));
+            }
+            TempData["ErrorMessage"] = result.error;
+            ViewBag.Trainers = new SelectList(await _sessionService.GetTrainersForDropDownAsync(ct), "Id", "Name");
+            return View(model);
+        }
+
+        #endregion
+
+
     }
 }

@@ -17,6 +17,7 @@ namespace GymMangement.BLL.Services.Interfaces
         Task<IEnumerable<CategorySelectViewModel>> GetCategoriesForDropDownAsync(CancellationToken ct = default);
         Task<Result<UpdateSessionViewModel>>  GetSessionToUpdateAsync(int id, CancellationToken ct = default);
         Task<Result> UpdateSessionAsync(int Id ,  UpdateSessionViewModel model, CancellationToken ct = default);
+        Task<Result> RemoveSessionAsync(int Id, CancellationToken ct = default);
  
     }
 }

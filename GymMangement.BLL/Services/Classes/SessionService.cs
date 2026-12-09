@@ -137,5 +137,22 @@ namespace GymMangement.BLL.Services.Classes
             var Resultt = await _unitOfWork.SaveChangesAsync(ct);
             return Resultt > 0 ? Result.Ok() : Result.Fail("Failed to update session");
         }
+
+        public async Task<Result> RemoveSessionAsync(int Id, CancellationToken ct = default)
+        {
+            var Session = await _unitOfWork.SessionRepository.GetByIdAsync(Id, ct);
+            if (Session == null) return Result.NotFound("Session not found");
+            
+            if (Session.EndDate >= DateTime.Now) return Result.Validation("Cannot delete a session that has not ended yet");
+
+            var BookingCount = await _unitOfWork.SessionRepository.GetCountOfBookedSlotsAsync(Id, ct);
+            if(BookingCount > 0) return Result.Validation("Cannot delete a session that has already been booked");
+
+            _unitOfWork.SessionRepository.Delete(Session); // Locally
+
+            var Resultt = await _unitOfWork.SaveChangesAsync(ct);
+            return Resultt > 0 ? Result.Ok() : Result.Fail("Failed to delete session");
+
+        }
     }
 }

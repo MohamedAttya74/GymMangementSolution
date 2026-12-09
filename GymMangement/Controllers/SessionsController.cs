@@ -21,7 +21,6 @@ namespace GymMangement.PL.Controllers
         }
 
         [HttpGet]
-
         public async Task<IActionResult> Details(int Id, CancellationToken ct)
         {
             var Session = await _sessionService.GetSessionByIdAsync(Id, ct);
@@ -35,6 +34,7 @@ namespace GymMangement.PL.Controllers
                 return RedirectToAction(nameof(Index));
             }
         }
+
         #region Create
 
         [HttpGet]
@@ -89,7 +89,7 @@ namespace GymMangement.PL.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Edit(int Id  , UpdateSessionViewModel model, CancellationToken ct)
+        public async Task<IActionResult> Edit(int Id, UpdateSessionViewModel model, CancellationToken ct)
         {
             if (!ModelState.IsValid)
             {
@@ -103,12 +103,40 @@ namespace GymMangement.PL.Controllers
                 return RedirectToAction(nameof(Index));
             }
             TempData["ErrorMessage"] = result.error;
-            ViewBag.Trainers = new SelectList(await _sessionService.GetTrainersForDropDownAsync(ct), "Id", "Name");
+            await PopulateDropdownsAsync(ct);
             return View(model);
         }
 
         #endregion
 
+        #region Delete
 
+        [HttpGet]
+        public async Task<IActionResult> Delete(int Id  , CancellationToken ct)
+        {
+            var result  = await _sessionService.GetSessionByIdAsync(Id, ct);
+            if(result.success)
+            {
+                return View(result.Value);
+            }
+            else
+            {
+                TempData["ErrorMessage"] = result.error;
+                return RedirectToAction(nameof(Index));
+            }
+
+        }
+        [HttpPost]
+        public async Task<IActionResult> DeleteConfirmed(int Id , CancellationToken ct)
+        {
+            var result = await _sessionService.RemoveSessionAsync(Id, ct);
+            TempData[result.success ? "SuccessMessage" : "ErrorMessage"] = result.success ? "Session deleted successfully." : result.error;
+            return RedirectToAction(nameof(Index));
+        }
+        
+
+
+
+        #endregion
     }
 }

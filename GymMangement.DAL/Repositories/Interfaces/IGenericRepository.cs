@@ -8,15 +8,18 @@ using System.Threading.Tasks;
 
 namespace GymMangement.DAL.Repositories.Interfaces
 {
-    public  interface IGenericRepository<TEntity> where TEntity : BaseEntity , new()
+    public interface IGenericRepository<TEntity> where TEntity : BaseEntity, new()
     {
         Task<IEnumerable<TEntity>> GetAllAsync(bool Tracking = false, CancellationToken ct = default);
         Task<TEntity?> GetByIdAsync(int id, CancellationToken ct = default);
-        void  Add(TEntity entity);
-        void  Update(TEntity entity);
-        void  Delete(TEntity entity);
+        void Add(TEntity entity);
+        void Update(TEntity entity);
+        void Delete(TEntity entity);
         Task<bool> AnyAsync(Expression<Func<TEntity, bool>> predicate, CancellationToken ct = default);
         Task<TEntity?> FirstOrDefaultAsync(Expression<Func<TEntity, bool>> predicate, bool Tracting = false, CancellationToken ct = default);
+        Task<int> CountAsync(Expression<Func<TEntity, bool>>? Condition  = null, CancellationToken ct = default);
+
+
     }
 }
 // new() : Must have a public parameterless constructor . 

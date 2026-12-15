@@ -35,7 +35,13 @@ namespace GymMangement.BLL.Services.Classes
             if (EmailExist || PhoneExist) return false;
 
             //  Else Return true  and  Add  member
-            //  
+            
+
+            // Upload Photo 
+
+
+
+
             var member = _mapper.Map<CreateMemberViewModel, Member>(model);
 
 

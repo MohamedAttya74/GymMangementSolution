@@ -1,4 +1,5 @@
 using GymMangement.BLL;
+using GymMangement.BLL.Services.Attachment;
 using GymMangement.BLL.Services.Classes;
 using GymMangement.BLL.Services.Interfaces;
 using GymMangement.DAL.Data.DataSeeding;
@@ -28,6 +29,7 @@ namespace GymMangement
             builder.Services.AddScoped<ISessionService, SessionService>();
             builder.Services.AddScoped<IAnalyticsService, AnalyticsService>();
             builder.Services.AddAutoMapper(m => m.AddProfile(new MappingProfile()));
+            builder.Services.AddScoped<IAttachmentService, AttachmentService>(); 
             builder.Services.AddDbContext<GymDbContext>(options =>
             {
                 options.UseSqlServer(builder.Configuration.GetConnectionString("DefualtConnection"));

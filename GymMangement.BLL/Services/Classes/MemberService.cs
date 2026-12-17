@@ -54,7 +54,8 @@ namespace GymMangement.BLL.Services.Classes
             }
             else
             {
-                // Delete Uploaded Pthot 
+                // Delete Uploaded Photo
+                _attachmentService.Delete(StoredPhotoName, "MembersPthot"); 
                 return false; 
             }
         }

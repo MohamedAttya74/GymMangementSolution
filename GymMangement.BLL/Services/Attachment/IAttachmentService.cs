@@ -11,7 +11,7 @@ namespace GymMangement.BLL.Services.Attachment
     {
 
         Task<string?> UploadAsync(Stream fileStream , string FileName , string FolderName , CancellationToken ct = default);
-
-
+        bool Delete(string FileName , string FolderName );
+        (Stream Stream, string ContentType)? GetFile(string FileName, string FolderName); 
     }
 }

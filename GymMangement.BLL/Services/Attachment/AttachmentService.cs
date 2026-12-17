@@ -19,6 +19,46 @@ namespace GymMangement.BLL.Services.Attachment
             _logger = logger;
             _environment = environment;
         }
+
+        public bool Delete(string FileName, string FolderName)
+        {
+            // Get FullPath 
+            var FullPath = Path.Combine(_environment.ContentRootPath, FolderName, FileName);
+            try
+            {
+                if (!File.Exists(FullPath)) return false;
+
+                File.Delete(FullPath);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, $"Failed to Delete Attachment :  {FileName}");
+                return false;
+
+            }
+
+        }
+
+        public (Stream Stream, string ContentType)? GetFile(string FileName, string FolderName)
+        {
+
+            if (string.IsNullOrWhiteSpace(FileName) || string.IsNullOrWhiteSpace(FolderName)) return null;
+            var FullPath = Path.Combine(_environment.ContentRootPath, FolderName, FileName);
+            if (!File.Exists(FullPath)) return null;
+
+            var Stream = new FileStream(FullPath, FileMode.Open, FileAccess.Read);
+            var extension = Path.GetExtension(FullPath).ToLower();
+            var ContentType = extension switch
+            {
+                ".png" => "image/png",
+                ".jpeg" or ".jpg" => "image/jpeg",
+                   _   => "application/octet-stream" // Binary Data 
+            };
+            return (Stream, ContentType); 
+
+        }
+
         public async Task<string?> UploadAsync(Stream fileStream, string FileName, string FolderName, CancellationToken ct = default)
         {
             // Check If FileStream Is Exist And Can Be Read And have Length

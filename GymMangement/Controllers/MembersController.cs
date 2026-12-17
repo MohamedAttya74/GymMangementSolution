@@ -1,4 +1,5 @@
-﻿using GymMangement.BLL.ViewModels.MemberViewModels;
+﻿using GymMangement.BLL.Services.Attachment;
+using GymMangement.BLL.ViewModels.MemberViewModels;
 using GymMangement.DAL.Data.Models;
 using GymMangement.DAL.Repositories.Interfaces;
 using GymMangement.PL.Services.Interfaces;
@@ -9,10 +10,12 @@ namespace GymMangement.PL.Controllers
     public class MembersController : Controller
     {
         private readonly IMemberService _memberService;
+        private readonly IAttachmentService _attachment;
 
-        public MembersController(IMemberService memberService)
+        public MembersController(IMemberService memberService , IAttachmentService attachment)
         {
             _memberService = memberService;
+            _attachment  = attachment;
         }
 
         // GET//BaseURL/Members/Index
@@ -22,6 +25,22 @@ namespace GymMangement.PL.Controllers
             var Members = await _memberService.GetAllMembersAsync(ct);
             return View(Members);
         }
+
+        [HttpGet]
+        public async Task<IActionResult> GetPhoto(int Id)
+        {
+            var Member = await _memberService.GetMemberDetailsByIdAsync(Id);
+            if (Member == null || string.IsNullOrWhiteSpace(Member.Photo)) return NotFound();
+
+            var Result  =  _attachment.GetFile(Member.Photo, "MembersPhoto");
+            if (Result == null) return NotFound();
+
+            return File(Result.Value.Stream , Result.Value.ContentType); 
+
+        
+        
+        }
+
 
         // GET/BaseURL/Members/MemberDetails/{id}
         // MemberDetails - Show one member's details 

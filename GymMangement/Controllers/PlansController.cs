@@ -4,11 +4,13 @@ using GymMangement.DAL.Data.DbContexts;
 using GymMangement.DAL.Data.Models;
 using GymMangement.DAL.Repositories.Classes;
 using GymMangement.DAL.Repositories.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace GymMangement.Controllers
 {
+    [Authorize]
     public class PlansController : Controller
     {
         private readonly IPlanService _planService;

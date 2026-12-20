@@ -3,6 +3,7 @@ using GymMangement.BLL.ViewModels.MemberViewModels;
 using GymMangement.BLL.ViewModels.TrainerViewModels;
 using GymMangement.DAL.Data.Models;
 using GymMangement.DAL.Repositories.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
@@ -11,6 +12,7 @@ using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace GymMangement.PL.Controllers
 {
+    [Authorize]
     public class TrainerController : Controller
     {
         private readonly ITrainerService _trainerService;

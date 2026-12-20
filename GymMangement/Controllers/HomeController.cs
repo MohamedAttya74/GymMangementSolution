@@ -1,12 +1,15 @@
 using GymMangement.BLL.Services.Interfaces;
 using GymMangement.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
 
 namespace GymMangement.Controllers
 {
+    [Authorize]
     public class HomeController : Controller
     {
+        
         private readonly ILogger<HomeController> _logger;
         private readonly IAnalyticsService _analyticsService;
 

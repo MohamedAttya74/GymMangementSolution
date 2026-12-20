@@ -3,10 +3,12 @@ using GymMangement.BLL.ViewModels.MemberViewModels;
 using GymMangement.DAL.Data.Models;
 using GymMangement.DAL.Repositories.Interfaces;
 using GymMangement.PL.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GymMangement.PL.Controllers
 {
+    [Authorize(Roles = "SuperAdmin")]
     public class MembersController : Controller
     {
         private readonly IMemberService _memberService;

@@ -8,7 +8,7 @@ namespace GymMangement.DAL.Data.Models
 {
     public  class Member : GymUser
     {
-        public string? Photo { get; set; }
+        public string Photo { get; set; } = default!; 
 
         // JoinDate  = createdAt of BaseEntity 
 

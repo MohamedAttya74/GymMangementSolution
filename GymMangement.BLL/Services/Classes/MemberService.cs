@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using GymMangement.BLL.Services.Attachment;
 using GymMangement.BLL.ViewModels.MemberViewModels;
 using GymMangement.DAL.Data.Models;
 using GymMangement.DAL.Repositories.Interfaces;
@@ -17,11 +18,13 @@ namespace GymMangement.BLL.Services.Classes
        
         private readonly IUnitOfWork unitOfWork;
         private readonly IMapper _mapper;
+        private readonly IAttachmentService _attachmentService;
 
-        public MemberService(IUnitOfWork unitOfWork , IMapper mapper)
+        public MemberService(IUnitOfWork unitOfWork , IMapper mapper ,IAttachmentService attachmentService)
         {
             this.unitOfWork = unitOfWork;
             _mapper = mapper;
+            _attachmentService = attachmentService;
         }
 
         public async Task<bool> CreateMemberAsync(CreateMemberViewModel model, CancellationToken ct = default)
@@ -35,14 +38,26 @@ namespace GymMangement.BLL.Services.Classes
             if (EmailExist || PhoneExist) return false;
 
             //  Else Return true  and  Add  member
-            //  
+
+
+            // Upload Photo 
+
+         var StoredPhotoName = await _attachmentService.UploadAsync(model.PhotoFile.OpenReadStream(), model.PhotoFile.FileName, "MembersPhoto", ct);
+            if (string.IsNullOrWhiteSpace(StoredPhotoName)) return false; 
             var member = _mapper.Map<CreateMemberViewModel, Member>(model);
-
-
-
+            member.Photo = StoredPhotoName; 
             unitOfWork.GetRepository<Member>().Add(member); // Local 
            var Result = await unitOfWork.SaveChangesAsync(ct); // Save Changes To DB
-            return Result > 0;
+            if(Result > 0)
+            {
+                return true;
+            }
+            else
+            {
+                // Delete Uploaded Photo
+                _attachmentService.Delete(StoredPhotoName, "MembersPthot"); 
+                return false; 
+            }
         }
 
         public async Task<HealthRecordViewModel?> GetMemberHealthRecordAsync(int MemberId, CancellationToken ct = default)

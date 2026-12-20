@@ -57,5 +57,9 @@ namespace GymMangement.DAL.Repositories.Classes
             return await _Set.FindAsync(id, ct);
         }
 
+        public async Task<int> CountAsync(Expression<Func<TEntity, bool>>? Condition  = null, CancellationToken ct = default)
+        {
+        return Condition == null ? await _Set.AsNoTracking().CountAsync(ct) : await _Set.AsNoTracking().CountAsync(Condition, ct);
+        }
     }
 }

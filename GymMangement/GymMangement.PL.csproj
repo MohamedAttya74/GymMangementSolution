@@ -10,4 +10,8 @@
     <ProjectReference Include="..\GymMangement.BLL\GymMangement.BLL.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="MembersPhoto\" />
+  </ItemGroup>
+
 </Project>

@@ -6,9 +6,24 @@
                 <div class="col-md-6">
                     <div class="card card-details border-0 p-2 shadow">
                         <div class="text-center mt-3">
-                            <img src="~/images/User.jpg" alt="MemberName" class="rounded-circle"
+
+
+                            @if (string.IsNullOrWhiteSpace(Model.Photo))
+                            {
+                                
+                                <img src="~/images/NotfoundPhoto.jpeg" alt="MemberName" class="rounded-circle"
                                  style="width: 120px; height: 120px; object-fit: cover; border: 3px solid #fff; margin-top: -60px;" />
-                        </div>
+                            }else
+                            {
+                                     
+                                <img src="@Url.Action("GetPhoto" , "Members" , new {Id  = Model.Id})" alt="MemberName" class="rounded-circle"
+                                     style="width: 120px; height: 120px; object-fit: cover; border: 3px solid #fff; margin-top: -60px;" />
+                            }
+
+                             
+
+
+                             </div>
                         <div class="card-body text-center">
                             <h2 class="mb-1 text-primary-color">@Model.Name</h2>
                             <h4 class="mb-2 pb-1 border-bottom d-block">@(Model.PlanName ?? "No Plan") </h4>

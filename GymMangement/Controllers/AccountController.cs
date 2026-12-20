@@ -63,6 +63,10 @@ namespace GymMangement.PL.Controllers
             return RedirectToAction(nameof(Login)); 
         }
         //GET AccessDenied  
-
+        [HttpGet]
+        public IActionResult AccessDenied()
+        {
+            return View(); 
+        }
     }
 }

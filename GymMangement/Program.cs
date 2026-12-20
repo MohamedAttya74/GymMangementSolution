@@ -49,11 +49,11 @@ namespace GymMangement
             }).AddEntityFrameworkStores<GymDbContext>();
 
 
-            builder.Services.ConfigureApplicationCookie(option =>
-            {
-                option.LoginPath = "/Account/Login";   // Default 
-                option.AccessDeniedPath = "/Account/AccessDenied"; // Default  
-            });
+            //builder.Services.ConfigureApplicationCookie(option =>
+            //{
+            //    option.LoginPath = "/Account/Login";   // Default 
+            //    option.AccessDeniedPath = "/Account/AccessDenied"; // Default  
+            //});
 
             var app = builder.Build();
             await app.MigrateAndSeedDatabaseAsync(); 

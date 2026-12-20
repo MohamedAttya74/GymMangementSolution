@@ -46,20 +46,23 @@
                                 Home
                             </a>
                         </li>
+                        @if (User.IsInRole("SuperAdmin"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link @(currentController == "Members" ? "active" : "") px-3 py-2 mx-2 fw-bolder fs-5"
+                                   asp-controller="Members" asp-action="Index">
+                                    Members
+                                </a>
+                            </li>
 
-                        <li class="nav-item">
-                            <a class="nav-link @(currentController == "Members" ? "active" : "") px-3 py-2 mx-2 fw-bolder fs-5"
-                               asp-controller="Members" asp-action="Index">
-                                Members
-                            </a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a class="nav-link @(currentController == "Trainer" ? "active" : "") px-3 py-2 mx-2 fw-bolder fs-5"
-                               asp-controller="Trainer" asp-action="Index">
-                                Trainers
-                            </a>
-                        </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(currentController == "Trainer" ? "active" : "") px-3 py-2 mx-2 fw-bolder fs-5"
+                                   asp-controller="Trainer" asp-action="Index">
+                                    Trainers
+                                </a>
+                            </li>
+                                
+                        }
 
                         <li class="nav-item">
                             <a class="nav-link @(currentController == "Plans" ? "active" : "") px-3 py-2 mx-2 fw-bolder fs-5"
@@ -100,25 +103,25 @@
 
                     </ul>
 
-                    </div>
                 </div>
-            </nav>
+            </div>
+        </nav>
 
-        </header>
-        <div class="container">
-            <main role="main" class="pb-3">
-                @RenderBody()
-            </main>
-        </div>
+    </header>
+    <div class="container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
 
    
     
     
-        <script src="~/lib/jquery/dist/jquery.min.js"></script>
-        <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-        <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
 
-        @RenderSection("Scripts", false)
-        @RenderSection("ValidationScripts", false)
-    </body>
+    @RenderSection("Scripts", false)
+    @RenderSection("ValidationScripts", false)
+</body>
 </html>

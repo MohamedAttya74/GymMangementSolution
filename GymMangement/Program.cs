@@ -4,10 +4,12 @@ using GymMangement.BLL.Services.Classes;
 using GymMangement.BLL.Services.Interfaces;
 using GymMangement.DAL.Data.DataSeeding;
 using GymMangement.DAL.Data.DbContexts;
+using GymMangement.DAL.Data.Models;
 using GymMangement.DAL.Repositories.Classes;
 using GymMangement.DAL.Repositories.Interfaces;
 using GymMangement.PL;
 using GymMangement.PL.Services.Interfaces;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace GymMangement
@@ -20,6 +22,10 @@ namespace GymMangement
 
             // Add services to the container.
             builder.Services.AddControllersWithViews();
+            builder.Services.AddDbContext<GymDbContext>(options =>
+            {
+                options.UseSqlServer(builder.Configuration.GetConnectionString("DefualtConnection"));
+            });
             builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
             builder.Services.AddScoped<IMemberService, MemberService>();
             builder.Services.AddScoped<IPlanService, PlanService>();
@@ -29,10 +35,24 @@ namespace GymMangement
             builder.Services.AddScoped<ISessionService, SessionService>();
             builder.Services.AddScoped<IAnalyticsService, AnalyticsService>();
             builder.Services.AddAutoMapper(m => m.AddProfile(new MappingProfile()));
-            builder.Services.AddScoped<IAttachmentService, AttachmentService>(); 
-            builder.Services.AddDbContext<GymDbContext>(options =>
+            builder.Services.AddScoped<IAttachmentService, AttachmentService>();
+            builder.Services.AddIdentity<ApplicationUser, IdentityRole>(Config =>     // Register To Full Identity System 
             {
-                options.UseSqlServer(builder.Configuration.GetConnectionString("DefualtConnection"));
+                //Config.Password.RequireLowercase = true; // Default  
+                //Config.Password.RequireUppercase = true; // Default  
+                //Config.Password.RequiredLength = 6;      // Default  
+
+                Config.User.RequireUniqueEmail = true;
+                Config.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(2); 
+                Config.Lockout.MaxFailedAccessAttempts = 5; 
+                 
+            }).AddEntityFrameworkStores<GymDbContext>();
+
+
+            builder.Services.ConfigureApplicationCookie(option =>
+            {
+                option.LoginPath = "/Account/Login";   // Default 
+                option.AccessDeniedPath = "/Account/AccessDenied"; // Default  
             });
 
             var app = builder.Build();

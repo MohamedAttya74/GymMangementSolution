@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using GymMangement.BLL.ViewModels.MembershipViewModels;
 using GymMangement.BLL.ViewModels.MemberViewModels;
 using GymMangement.BLL.ViewModels.SessionsViewModels;
 using GymMangement.DAL.Data.Models;
@@ -16,6 +17,7 @@ namespace GymMangement.BLL
         {
             MapMember();
             MapSession();
+            MapMembership();
         }
 
         private void MapMember()
@@ -63,6 +65,19 @@ namespace GymMangement.BLL
                 .ForMember(dest => dest.TrainerName, opt => opt.MapFrom(src => src.Trainer.Name));
             CreateMap<Session, UpdateSessionViewModel>().ReverseMap();
                
+        }
+        private void  MapMembership()
+        {
+            CreateMap<MemberShip, MembershipViewModel>()
+                .ForMember(des => des.MemberName, option => option.MapFrom(src => src.Member.Name))
+                .ForMember(des => des.PlanName, option => option.MapFrom(src => src.Plan.Name))
+                .ForMember(des=> des.StartDate , option=>option.MapFrom(src =>src.CreatedAt));
+
+            CreateMap<MembershipViewModel, MemberShip>(); 
+            CreateMap<Member, MemberSelectListViewModel>(); 
+            CreateMap<Plan, PlanSelectListViewModel>();
+            CreateMap<CreateMembershipViewModel, MemberShip>(); 
+
         }
     }
 }

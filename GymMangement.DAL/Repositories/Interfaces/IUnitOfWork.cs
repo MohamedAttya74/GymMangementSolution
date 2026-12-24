@@ -14,5 +14,6 @@ namespace GymMangement.BLL
         Task<int> SaveChangesAsync(CancellationToken ct =default);
 
         public ISessionRepository SessionRepository { get;  }
+        public IMembershipRepository MembershipRepository { get; }
     }
 }

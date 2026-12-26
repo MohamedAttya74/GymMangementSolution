@@ -53,7 +53,6 @@ namespace GymMangement.BLL
                 .ForMember(dest => dest.HealthRecord, opt => opt.MapFrom(src => src.HealthRecordViewModel));
 
         }
-
         private void MapSession()
         {
            CreateMap<CreateSessionViewModel , Session>();

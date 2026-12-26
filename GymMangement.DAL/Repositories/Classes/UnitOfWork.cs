@@ -13,15 +13,17 @@ namespace GymMangement.DAL.Repositories.Classes
     public class UnitOfWork : IUnitOfWork
     {
         private readonly GymDbContext _dbContext;
-        
         private readonly Dictionary<string, object> _repositories =[];
         public ISessionRepository SessionRepository { get; }
         public IMembershipRepository MembershipRepository { get; }
-        public UnitOfWork(GymDbContext dbContext, ISessionRepository sessionRepository , IMembershipRepository membershipRepository)
+        public IBookingRepository BookingRepository { get; }
+
+        public UnitOfWork(GymDbContext dbContext, ISessionRepository sessionRepository , IMembershipRepository membershipRepository , IBookingRepository bookingRepository)
         {
             _dbContext = dbContext;
             SessionRepository = sessionRepository;
-            MembershipRepository = membershipRepository; 
+            MembershipRepository = membershipRepository;
+            BookingRepository = bookingRepository;
         }
 
 

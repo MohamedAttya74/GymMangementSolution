@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -19,10 +20,16 @@ namespace GymMangement.DAL.Repositories.Classes
             _dbcontext = dbContext;
         }
 
-        public async Task<IEnumerable<Session>> GetAllSessionsWithTrainerAndCategory(CancellationToken ct = default)
+        public async Task<IEnumerable<Session>> GetAllSessionsWithTrainerAndCategory(Expression<Func<Session, bool>>? predicate = null, CancellationToken ct = default)
         {
-             var Query  = _dbcontext.Sessions.AsNoTracking().Include(S=>S.Trainer).Include(S => S.Category);
-            return await Query.ToListAsync(ct);
+            IQueryable<Session> query = _dbcontext.Sessions
+               .AsNoTracking()
+               .Include(s => s.Trainer)
+               .Include(s => s.Category);
+
+            if (predicate is not null) query = query.Where(predicate);
+
+            return await query.ToListAsync(ct);
         }
 
         public async Task<int> GetCountOfBookedSlotsAsync(int sessionId, CancellationToken ct = default)

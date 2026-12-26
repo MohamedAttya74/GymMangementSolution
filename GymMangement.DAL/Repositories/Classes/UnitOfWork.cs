@@ -15,11 +15,18 @@ namespace GymMangement.DAL.Repositories.Classes
         private readonly GymDbContext _dbContext;
         private readonly Dictionary<string, object> _repositories =[];
         public ISessionRepository SessionRepository { get; }
-        public UnitOfWork(GymDbContext dbContext, ISessionRepository sessionRepository)
+        public IMembershipRepository MembershipRepository { get; }
+        public IBookingRepository BookingRepository { get; }
+
+        public UnitOfWork(GymDbContext dbContext, ISessionRepository sessionRepository , IMembershipRepository membershipRepository , IBookingRepository bookingRepository)
         {
             _dbContext = dbContext;
             SessionRepository = sessionRepository;
+            MembershipRepository = membershipRepository;
+            BookingRepository = bookingRepository;
         }
+
+
         public IGenericRepository<TEntity> GetRepository<TEntity>() where TEntity : BaseEntity, new()
         {
             // Check TEntity = ??  // Plan , Member , Trainer

@@ -16,7 +16,7 @@ namespace GymMangement.DAL.Data.Models
         public  int  SessionId { get; set; }
 
         //public DateTime BookingDate { get; set; }  // BookingDate = CreatedAt of BaseEntity
-        public bool  IsAttended{ get; set; }
+        public bool  IsAttended{ get; set; }  
 
     }
 }

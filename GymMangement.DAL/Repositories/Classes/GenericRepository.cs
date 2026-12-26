@@ -8,6 +8,7 @@ using System.Linq;
 using System.Linq.Expressions;
 using System.Text;
 using System.Threading.Tasks;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace GymMangement.DAL.Repositories.Classes
 {
@@ -40,15 +41,16 @@ namespace GymMangement.DAL.Repositories.Classes
         {
             return _Set.AsNoTracking().AnyAsync(predicate, ct);
         }
-        public async Task<TEntity?> FirstOrDefaultAsync(Expression<Func<TEntity, bool>> predicate, bool Tracting = false, CancellationToken ct = default)
+        public async Task<TEntity?> FirstOrDefaultAsync(Expression<Func<TEntity, bool>> predicate, bool Tracking = false, CancellationToken ct = default)
         {
-           IQueryable<TEntity> Query = Tracting ? _Set : _Set.AsNoTracking();
+           IQueryable<TEntity> Query = Tracking ? _Set : _Set.AsNoTracking();
             return await Query.FirstOrDefaultAsync(predicate);
         }
 
-        public async Task<IEnumerable<TEntity>> GetAllAsync(bool Tracking = false, CancellationToken ct = default)
+        public async Task<IEnumerable<TEntity>> GetAllAsync(Expression<Func<TEntity, bool>>? predicate = null, bool Tracking = false, CancellationToken ct = default)
         {
             IQueryable<TEntity> Query = Tracking ? _Set : _Set.AsNoTracking();
+            if (predicate is not null) Query = Query.Where(predicate);
             return await Query.ToListAsync(ct);
         }
 

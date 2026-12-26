@@ -41,7 +41,7 @@
                     <ul class="navbar-nav m-auto mb-2 mb-lg-0 mt-3 mt-lg-0">
 
                         <li class="nav-item">
-                            <a class="nav-link @(currentController == "Home" ? "active" : "") px-3 py-2 mx-2 fw-bolder fs-5"
+                            <a class="nav-link @(currentController == "Home" ? "active" : "text-black-alternative") px-3 py-2 mx-2 fw-bolder fs-5"
                                asp-controller="Home" asp-action="Index">
                                 Home
                             </a>
@@ -49,14 +49,14 @@
                         @if (User.IsInRole("SuperAdmin"))
                         {
                             <li class="nav-item">
-                                <a class="nav-link @(currentController == "Members" ? "active" : "") px-3 py-2 mx-2 fw-bolder fs-5"
+                                <a class="nav-link @(currentController == "Members" ? "active" : "text-black-alternative") px-3 py-2 mx-2 fw-bolder fs-5"
                                    asp-controller="Members" asp-action="Index">
                                     Members
                                 </a>
                             </li>
 
                             <li class="nav-item">
-                                <a class="nav-link @(currentController == "Trainer" ? "active" : "") px-3 py-2 mx-2 fw-bolder fs-5"
+                                <a class="nav-link @(currentController == "Trainer" ? "active" : "text-black-alternative") px-3 py-2 mx-2 fw-bolder fs-5"
                                    asp-controller="Trainer" asp-action="Index">
                                     Trainers
                                 </a>
@@ -65,31 +65,29 @@
                         }
 
                         <li class="nav-item">
-                            <a class="nav-link @(currentController == "Plans" ? "active" : "") px-3 py-2 mx-2 fw-bolder fs-5"
+                            <a class="nav-link @(currentController == "Plans" ? "active" : "text-black-alternative") px-3 py-2 mx-2 fw-bolder fs-5"
                                asp-controller="Plans" asp-action="Index">
                                 Plans
                             </a>
                         </li>
 
                         <li class="nav-item">
-                            <a class="nav-link @(currentController == "Sessions" && currentAction != "Schedule" ? "active" : "") px-3 py-2 mx-2 fw-bolder fs-5"
+                            <a class="nav-link @(currentController == "Sessions" && currentAction != "Schedule" ? "active" : "text-black-alternative") px-3 py-2 mx-2 fw-bolder fs-5"
                                asp-controller="Sessions" asp-action="Index">
                                 Sessions
                             </a>
                         </li>
 
                         <li class="nav-item">
-                            <a class="nav-link @(currentController == "Memberships" ? "active" : "") px-3 py-2 mx-2 fw-bolder fs-5"
-                               asp-controller="Memberships" asp-action="Index">
+                            <a class="nav-link @(currentController == "MemberShips" ? "active" : "text-black-alternative") px-3 py-2 mx-2 fw-bolder fs-5"
+                               asp-controller="MemberShips" asp-action="Index">
                                 Memberships
                             </a>
                         </li>
 
                         <li class="nav-item">
-                            <a class="nav-link @(currentController == "Sessions" && currentAction == "Schedule" ? "active" : "") px-3 py-2 mx-2 fw-bolder fs-5"
-                               asp-controller="Sessions" asp-action="Schedule">
-                                Sessions Schedule
-                            </a>
+                            <a class="nav-link px-3 py-2 mx-2 fw-bolder fs-5 @(currentController == "Booking" ? "active" : "text-black-alternative")"
+                               asp-action="Index" asp-controller="Booking">Sessions Schedule</a>
                         </li>
 
                         <li class="nav-item">

@@ -121,7 +121,7 @@ namespace GymMangement.DAL.Data.Migrations
 
                     b.HasIndex("SessionId");
 
-                    b.ToTable("Bookings");
+                    b.ToTable("Bookings", (string)null);
                 });
 
             modelBuilder.Entity("GymMangement.DAL.Data.Models.Category", b =>
@@ -147,7 +147,7 @@ namespace GymMangement.DAL.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Categories");
+                    b.ToTable("Categories", (string)null);
 
                     b.HasData(
                         new
@@ -219,7 +219,7 @@ namespace GymMangement.DAL.Data.Migrations
                     b.HasIndex("MemberId")
                         .IsUnique();
 
-                    b.ToTable("HealthRecords");
+                    b.ToTable("HealthRecords", (string)null);
                 });
 
             modelBuilder.Entity("GymMangement.DAL.Data.Models.Member", b =>
@@ -271,7 +271,7 @@ namespace GymMangement.DAL.Data.Migrations
                     b.HasIndex("Phone")
                         .IsUnique();
 
-                    b.ToTable("Members", t =>
+                    b.ToTable("Members", null, t =>
                         {
                             t.HasCheckConstraint("EmailCheck", "Email LIKE '_%@_%._%'");
 
@@ -311,7 +311,7 @@ namespace GymMangement.DAL.Data.Migrations
 
                     b.HasIndex("PlanId");
 
-                    b.ToTable("MemberShips");
+                    b.ToTable("MemberShips", (string)null);
                 });
 
             modelBuilder.Entity("GymMangement.DAL.Data.Models.Plan", b =>
@@ -352,7 +352,7 @@ namespace GymMangement.DAL.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Plans", t =>
+                    b.ToTable("Plans", null, t =>
                         {
                             t.HasCheckConstraint("PlanDurationCheck", "DurationDays Between 1 And 365");
                         });
@@ -397,7 +397,7 @@ namespace GymMangement.DAL.Data.Migrations
 
                     b.HasIndex("TrainerId");
 
-                    b.ToTable("Sessions", t =>
+                    b.ToTable("Sessions", null, t =>
                         {
                             t.HasCheckConstraint("SessionCapacityCheck", "Capacity  Between 1 and 25");
 
@@ -453,7 +453,7 @@ namespace GymMangement.DAL.Data.Migrations
                     b.HasIndex("Phone")
                         .IsUnique();
 
-                    b.ToTable("Trainers", t =>
+                    b.ToTable("Trainers", null, t =>
                         {
                             t.HasCheckConstraint("EmailCheck", "Email LIKE '_%@_%._%'")
                                 .HasName("EmailCheck1");
@@ -650,7 +650,7 @@ namespace GymMangement.DAL.Data.Migrations
 
                             b1.HasKey("MemberId");
 
-                            b1.ToTable("Members");
+                            b1.ToTable("Members", (string)null);
 
                             b1.WithOwner()
                                 .HasForeignKey("MemberId");
@@ -722,7 +722,7 @@ namespace GymMangement.DAL.Data.Migrations
 
                             b1.HasKey("TrainerId");
 
-                            b1.ToTable("Trainers");
+                            b1.ToTable("Trainers", (string)null);
 
                             b1.WithOwner()
                                 .HasForeignKey("TrainerId");
